@@ -2,7 +2,7 @@
 
 The first decision was whether a ticket match was enough to reply. Three emails asked about the same technician, but the export could only tell us the appointment window. This pilot looks up tickets, drafts straightforward status updates and puts exceptions in front of an agent.
 
-[Client note](client-note.pdf) · [All 24 decisions](report/decisions.json) · [Tests](test_review.py)
+[Try the live demo](https://thefrojex.github.io/kelvin-inbox-review/report/inbox-review.html) · [Client note](client-note.pdf) · [All 24 decisions](report/decisions.json) · [Tests](test_review.py)
 
 ### Try the queue
 
