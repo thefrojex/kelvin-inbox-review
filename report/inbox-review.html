@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Kelvin • Inbox review</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#142e3a;--mute:#506873;--line:#d8e1e4;--teal:#006956;--paper:#f3f6f5;--red:#b32f23}
+body{margin:0;background:var(--paper);font:15px/1.5 'Avenir Next','Segoe UI',sans-serif;color:var(--ink)}
+button,input{font:inherit;color:inherit}button{border:none;background:none;cursor:pointer;font-weight:600;padding:0}
+button:disabled{opacity:.38;cursor:default}button:focus-visible,input:focus-visible{outline:3px solid #3599d8;outline-offset:-3px}
+header{background:#102f39;color:white}
+nav,main{width:min(94%,1380px);margin:auto}nav,.line,.cluster,.tools,.foot,.meta,.brand,.option,.titlebar{display:flex;align-items:center}
+nav,.line,.tools,.foot,.option,.titlebar{justify-content:space-between}
+nav{height:62px;font-size:14px}.brand{gap:10px}.brand b{font-size:23px;letter-spacing:-1px}
+.brand span{border-left:1px solid #608088;padding-left:19px;margin-left:9px;color:#daeaeb}
+.cluster{gap:10px}.offline{font-size:13px;color:#c2e8de}.offline:before{content:"";width:7px;height:7px;border-radius:8px;background:#83d4b8}
+.titlebar{margin:22px 0 19px;gap:16px;flex-wrap:wrap}
+h1,h2,h3,p{margin:0}h1,h2{font-family:Georgia,serif;font-weight:400;letter-spacing:-.035em;line-height:1.16}
+h1{font-size:38px}h2{font-size:31px}h3,.eyebrow{text-transform:uppercase;font-size:11px;letter-spacing:1.4px;color:var(--mute);font-weight:700}
+small,.sub{font-size:13px;color:var(--mute)}.sub{margin-top:5px}.tools{gap:18px}
+.btn{border:1px solid #bccdcc;border-radius:7px;padding:9px 14px;font-size:13px;display:inline-flex;align-items:center;gap:7px;background:white;justify-content:center}
+.btn:not(:disabled):hover{background:#eef5f3;border-color:#578277}.primary,.primary:not(:disabled):hover{background:var(--teal);color:white;border-color:var(--teal)}.primary:not(:disabled):hover{background:#004f40}
+.workspace{display:grid;grid-template-columns:36% 64%;background:white;border:1px solid #cedad9;border-radius:12px;overflow:hidden;height:calc(100dvh - 203px);min-height:510px;box-shadow:0 4px 12px #173e3805}
+aside,article{display:flex;flex-direction:column;min-width:0;min-height:0}aside{border-right:1px solid var(--line)}
+#filters{display:flex;gap:5px;justify-content:space-between;padding:0 15px;border-bottom:1px solid var(--line)}
+#filters button{font-size:13px;padding:14px 2px 12px;color:var(--mute);border-bottom:3px solid transparent;white-space:nowrap}
+#filters button.active{border-color:var(--teal);color:var(--teal)}
+#filters i{font-style:normal;font-weight:500;font-size:12px}
+.search{display:flex;gap:8px;align-items:center;margin:13px 16px;color:var(--mute);background:#f3f6f6;padding:0 10px;border-radius:6px}
+input{width:100%;min-width:0;background:none;border:0;padding:8px 0;font-size:13px}input::placeholder{color:#526873}
+#list,#detail{overflow:auto;scrollbar-width:thin;flex:1}
+.option{width:100%;padding:15px 17px;gap:10px;text-align:left;border-top:1px solid #e4eae9;border-left:4px solid transparent}
+.option:hover{background:#f7f9f8}.option.current{background:#e9f5f0;border-left-color:var(--teal)}
+.option .subject{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.2px;font-weight:600}
+.option div{min-width:0}.option small{font-weight:400;display:block;margin-top:4px;font-size:12px}
+.badge{display:inline-flex;align-items:center;gap:5px;border-radius:5px;padding:4px 8px;font-size:11px;white-space:nowrap;font-weight:650}
+.Urgent{background:#ffebe6;color:var(--red)}.Review{background:#fff3db;color:#845005}.Drafts{background:#e1f3ee;color:#00634e}.Other{background:#edf0f5;color:#45556b}
+#detail{padding:25px clamp(20px,3vw,46px)}.meta{gap:11px;margin-bottom:12px}.meta .owner{font-size:13px;font-weight:600}
+.meta small{margin-left:auto}.reason{margin:9px 0 20px;color:var(--mute);max-width:70ch}
+.action,.draft{padding:17px 20px;background:#f1f6f7;border-radius:8px;margin-bottom:20px}
+.action h3,.draft h3{margin-bottom:6px}.risk{background:#fff1ec;border-left:3px solid #cd473b}.risk h3{color:#9b291b}
+.draft{background:#eaf7f1}.draft h3{color:var(--teal)}.draft p{font:17px/1.55 Georgia,serif}
+.evidence{display:flex;gap:14px 28px;justify-content:space-between;flex-wrap:wrap;padding:13px 0;margin-bottom:18px;border-block:1px solid var(--line)}
+.evidence b{font-size:14px;font-weight:600;display:block;margin-top:3px}
+.mail{border-top:1px solid var(--line);padding:15px 0 0;margin-top:14px;overflow-wrap:anywhere}
+.mail b{font-size:15px}.mail p{color:#334c57;margin:6px 0;white-space:pre-wrap}.mail small{white-space:nowrap}.line{gap:12px}
+.foot{border-top:1px solid var(--line);padding:15px 22px;gap:12px;flex-wrap:wrap}
+.foot b{display:block;font-size:13px}.foot small{font-size:12px}.foot .btn[aria-pressed=true]{background:#e1f3ee;border-color:var(--teal);color:var(--teal)}
+footer{font-size:12px;color:var(--mute);padding:10px 0}.empty{padding:25px;color:var(--mute)}
+@media(max-width:1150px){.workspace{grid-template-columns:390px 1fr}.foot{padding:12px 15px}.btn{padding:8px 10px}#filters{padding:0 11px}}
+@media(max-width:960px){.workspace{grid-template-columns:340px 1fr}.option{padding:12px 9px}#filters i{display:none}.tools{gap:10px}.foot .cluster{flex-wrap:wrap}.foot small{display:none}.meta{flex-wrap:wrap}}
+@media(max-width:760px){.workspace{display:block;height:auto}.brand span{display:none}aside{height:305px;border-right:0;border-bottom:2px solid var(--line)}.titlebar{margin:16px 0}.tools{width:100%}h1{font-size:31px}h2{font-size:25px}.offline{font-size:12px}nav{height:51px}#filters{padding:0 13px}#detail{padding:20px 16px;overflow:visible;flex:auto}.foot .cluster{gap:6px}.foot{padding:12px}.btn{font-size:12px}.mail .line{align-items:flex-start}.meta small{margin-left:0}.sub{font-size:12px}}
+</style>
+</head>
+<body>
+<header><nav><div class="brand"><svg width="29" height="29" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#94e2c2"/><path fill="#14333c" d="M7 6h5v20H7zM14 15l7-9h6l-8 10 8 10h-6l-7-9z"/></svg><b>Kelvin</b><span>Customer operations</span></div><div class="cluster offline">Offline replay · Sending off</div></nav></header>
+<main>
+<div class="titlebar"><div><h1>Inbox review</h1><p class="sub" id="summary"></p></div>
+<div class="tools"><small id="progress"></small><button class="btn" id="export"><svg width="16" height="16" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M10 2v11M5 8l5 5 5-5M3 13v4h14v-4"/></svg>Export feedback</button></div></div>
+<div class="workspace">
+<aside><div id="filters" aria-label="Filter by queue"></div>
+<label class="search"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6"/><path d="M12 12l6 6"/></svg><input aria-label="Search queue" id="search" type="search" placeholder="Find a ticket, topic or message ID"></label>
+<div id="list" aria-label="Review items"></div></aside>
+<article><div id="detail" aria-live="polite"></div>
+<div class="foot" id="foot"><div><b id="verdict">Is this recommendation right?</b><small>Feedback only. No action is taken.</small></div><div class="cluster">
+<button class="btn" id="wrong">Needs correction</button><button class="btn" id="right">Looks right</button><button class="btn primary" id="next">Next →</button></div></div>
+</article></div>
+<footer>Feedback lasts until you reload. Export it before closing. All times are IST. Shared ticket numbers do not establish sender identity.</footer>
+</main>
+<script id="source" type="application/json">{
+  "snapshot": "2026-12-11T07:00:00+05:30",
+  "as_of": "2026-12-11T16:40:00+05:30",
+  "messages": 24,
+  "items": 21,
+  "counts": {
+    "Urgent": 1,
+    "Review": 10,
+    "Drafts": 8,
+    "Other": 2
+  },
+  "sent": 0,
+  "rows": [
+    {
+      "id": "m01",
+      "received": "2026-12-11T08:02:00+05:30",
+      "subject": "Where is my technician?",
+      "body": "My AC service was booked for today between 10 and 1. Nobody has called. Ticket SR-40112. Please tell me when he will come.",
+      "reference": "SR-40112",
+      "lookup": "matched",
+      "ticket": {
+        "ticket": "SR-40112",
+        "product": "Split AC",
+        "status": "scheduled",
+        "visit_date": "2026-12-11",
+        "slot": "10:00-13:00"
+      },
+      "draft": null,
+      "send_allowed": false,
+      "restricted": false,
+      "kind": "dispatch",
+      "queue": "Review",
+      "title": "Technician follow-up",
+      "owner": "Dispatch lead",
+      "reason": "This email arrived before the scheduled window. Only dispatch can confirm attendance.",
+      "action": "Review alongside m15. No separate draft. Check the senders and conversation history before treating these as one request.",
+      "priority": 1,
+      "item": "m15"
+    },
+    {
+      "id": "m02",
+      "received": "2026-12-11T08:15:00+05:30",
+      "subject": "Refund",
+      "body": "I returned the mixer grinder on 2 December, courier picked it up. Still no refund. Order KH-77821.",
+      "reference": null,
+      "lookup": "no reference",
+      "ticket": null,
+      "draft": null,
+      "send_allowed": false,
+      "restricted": false,
+      "kind": "refund",
+      "queue": "Review",
+      "title": "Refund enquiry",
+      "owner": "Returns team",
+      "reason": "The service export has no payment or return history.",
+      "action": "Verify the customer and check the return and payment records for KH-77821. Do not promise a refund date.",
+      "priority": 2,
+      "item": "m02"
+    },
+    {
+      "id": "m03",
+      "received": "2026-12-11T08:31:00+05:30",
+      "subject": "washing machine leaking AGAIN",
+      "body": "This is the third visit. Third. The technician replaced the same pipe twice and it is leaking again. If this is not fixed this week I am going to the consumer forum. SR-39877. Call me on [contact removed]",
+      "reference": "SR-39877",
+      "lookup": "matched",
+      "ticket": {
+        "ticket": "SR-39877",
+        "product": "Front-load washer",
+        "status": "closed",
+        "visit_date": "2026-12-04",
+        "slot": "10:00-13:00"
+      },
+      "draft": null,
+      "send_allowed": false,
+      "restricted": false,
+      "kind": "escalation",
+      "queue": "Review",
+      "title": "Repeat repair complaint",
+      "owner": "Service supervisor",
+      "reason": "A repeat fault or formal complaint needs follow-up even on a closed ticket.",
+      "action": "Check prior repairs and current risk. Assign a supervisor to contact the customer and assess reopening the case.",
+      "priority": 1,
+      "item": "m03"
+    },
+    {
+      "id": "m04",
+      "received": "2026-12-11T08:47:00+05:30",
+      "subject": "technician kab aayega",
+      "body": "Bhaiya mera fridge repair ka ticket SR-40130 hai, technician kab aayega? Kal se wait kar rahe hain.",
+      "reference": "SR-40130",
+      "lookup": "matched",
+      "ticket": {
+        "ticket": "SR-40130",
+        "product": "Refrigerator",
+        "status": "unassigned",
+        "visit_date": null,
+        "slot": null
+      },
+      "draft": "Namaste, aapko intezaar karna pada, iske liye maaf kijiye. SR-40130 ke liye abhi technician assign nahi hua hai. Visit ki date aur time abhi tay nahi hain.",
+      "send_allowed": false,
+      "restricted": false,
+      "kind": "status",
+      "queue": "Drafts",
+      "title": "Technician unassigned",
+      "owner": "Service desk",
+      "reason": "Routine status question with one exact ticket match.",
+      "action": "Verify the sender against the ticket and refresh the live service record. Discard this draft if the details differ or the window has passed.",
+      "priority": 3,
+      "item": "m04"
+    },
+    {
+      "id": "m05",
+      "received": "2026-12-11T09:05:00+05:30",
+      "subject": "Status of my service request",
+      "body": "Hi, could you share the status of SR-40087? Thanks.",
+      "reference": "SR-40087",
+      "lookup": "matched",
+      "ticket": {
+        "ticket": "SR-40087",
+        "product": "Split AC",
+        "status": "scheduled",
+        "visit_date": "2026-12-12",
+        "slot": "14:00-17:00"
+      },
+      "draft": "Hello, your service visit for SR-40087 is scheduled for 12 Dec 2026 between 14:00 and 17:00 IST. The booking doesn’t specify an exact arrival time.",
+      "send_allowed": false,
+      "restricted": false,
+      "kind": "status",
+      "queue": "Drafts",
+      "title": "Scheduled visit",
+      "owner": "Service desk",
+      "reason": "Routine status question with one exact ticket match.",
+      "action": "Verify the sender against the ticket and refresh the live service record. Discard this draft if the details differ or the window has passed.",
+      "priority": 3,
+      "item": "m05"
+    },
+    {
+      "id": "m06",
+      "received": "2026-12-11T09:20:00+05:30",
+      "subject": "Invoice 2291 – payment reminder",
+      "body": "Dear team, this is a reminder that invoice 2291 for compressor spares (Lot 14) is overdue by 21 days. Kindly arrange payment. Regards, Accounts, Sharma Cooling Components Pvt Ltd.",
+      "reference": null,
+      "lookup": "no reference",
+      "ticket": null,
+      "draft": null,
+      "send_allowed": false,
+      "restricted": false,
+      "kind": "supplier",
+      "queue": "Other",
+      "title": "Supplier invoice",
+      "owner": "Accounts payable",
+      "reason": "A supplier is chasing payment.",
+      "action": "Route internally for invoice verification. Suppress the customer support reply.",
+      "priority": 3,
+      "item": "m06"
+    },
+    {
+      "id": "m07",
+      "received": "2026-12-11T09:41:00+05:30",
+      "subject": "Re: Where is my technician?",
+      "body": "Following up on my earlier mail. Still nobody. SR-40112. It is 9:40 now.",
+      "reference": "SR-40112",
+      "lookup": "matched",
+      "ticket": {
+        "ticket": "SR-40112",
+        "product": "Split AC",
+        "status": "scheduled",
+        "visit_date": "2026-12-11",
+        "slot": "10:00-13:00"
+      },
+      "draft": null,
+      "send_allowed": false,
+      "restricted": false,
+      "kind": "dispatch",
+      "queue": "Review",
+      "title": "Technician follow-up",
+      "owner": "Dispatch lead",
+      "reason": "This email arrived before the scheduled window. Only dispatch can confirm attendance.",
+      "action": "Review alongside m15. No separate draft. Check the senders and conversation history before treating these as one request.",
+      "priority": 1,
+      "item": "m15"
+    },
+    {
+      "id": "m08",
+      "received": "2026-12-11T10:02:00+05:30",
+      "subject": "Restricted correspondence",
+      "body": "Content withheld. Check the original in the restricted inbox.",
+      "reference": "SR-40141",
+      "lookup": "matched",
+      "ticket": {
+        "ticket": "SR-40141",
+        "product": "Front-load washer",
+        "status": "awaiting_documents",
+        "visit_date": null,
+        "slot": null
+      },
+      "draft": null,
+      "send_allowed": false,
+      "restricted": true,
+      "kind": "restricted",
+      "queue": "Review",
+      "title": "Sensitive document",
+      "owner": "Warranty & privacy",
+      "reason": "The message contains identity data. Attachments cannot be verified from this export.",
+      "action": "Limit access to the original. Ask the privacy lead to check collection and retention, then verify the warranty documents through the approved channel.",
+      "priority": 1,
+      "item": "m08"
+    },
+    {
+      "id": "m09",
+      "received": "2026-12-11T10:18:00+05:30",
+      "subject": "When will my service happen",
+      "body": "Ticket SR-40155. Please confirm the date.",
+      "reference": "SR-40155",
+      "lookup": "matched",
+      "ticket": {
+        "ticket": "SR-40155",
+        "product": "Dishwasher",
+        "status": "scheduled",
+        "visit_date": "2026-12-15",
+        "slot": "10:00-13:00"
+      },
+      "draft": "Hello, your service visit for SR-40155 is scheduled for 15 Dec 2026 between 10:00 and 13:00 IST. The booking doesn’t specify an exact arrival time.",
+      "send_allowed": false,
+      "restricted": false,
+      "kind": "status",
+      "queue": "Drafts",
+      "title": "Scheduled visit",
+      "owner": "Service desk",
+      "reason": "Routine status question with one exact ticket match.",
+      "action": "Verify the sender against the ticket and refresh the live service record. Discard this draft if the details differ or the window has passed.",
+      "priority": 3,
+      "item": "m09"
+    },
+    {
+      "id": "m10",
+      "received": "2026-12-11T10:33:00+05:30",
+      "subject": "Status",
+      "body": "SR-40102 status please",
+      "reference": "SR-40102",
+      "lookup": "matched",
+      "ticket": {
+        "ticket": "SR-40102",
+        "product": "Chimney",
+        "status": "awaiting_part",
+        "visit_date": null,
+        "slot": null
+      },
+      "draft": "Hello, service request SR-40102 is waiting for a spare part. There is no confirmed visit date yet.",
+      "send_allowed": false,
+      "restricted": false,
+      "kind": "status",
+      "queue": "Drafts",
+      "title": "Waiting for a part",
+      "owner": "Service desk",
+      "reason": "Routine status question with one exact ticket match.",
+      "action": "Verify the sender against the ticket and refresh the live service record. Discard this draft if the details differ or the window has passed.",
+      "priority": 3,
+      "item": "m10"
+    },
+    {
+      "id": "m11",
+      "received": "2026-12-11T10:59:00+05:30",
+      "subject": "Burning smell from the microwave",
+      "body": "The microwave started smelling of burning plastic while heating milk and the display went off. I have unplugged it. Is it safe to use? Do I need a technician? Model KMW-25, bought in October.",
+      "reference": null,
+      "lookup": "no reference",
+      "ticket": null,
+      "draft": null,
+      "send_allowed": false,
+      "restricted": false,
+      "kind": "safety",
+      "queue": "Urgent",
+      "title": "Possible appliance hazard",
+      "owner": "Product safety lead",
+      "reason": "The message reports a possible hazard or asks whether an appliance is safe.",
+      "action": "Alert the safety lead immediately. Arrange direct contact under the approved incident procedure. Do not give automated troubleshooting or safety assurances.",
+      "priority": 0,
+      "item": "m11"
+    },
+    {
+      "id": "m12",
+      "received": "2026-12-11T11:14:00+05:30",
+      "subject": "Service request status",
+      "body": "Can you tell me when SR-40099 is scheduled? I need to take leave from work.",
+      "reference": "SR-40099",
+      "lookup": "matched",
+      "ticket": {
+        "ticket": "SR-40099",
+        "product": "Refrigerator",
+        "status": "scheduled",
+        "visit_date": "2026-12-12",
+        "slot": "10:00-13:00"
+      },
+      "draft": null,
+      "send_allowed": false,
+      "restricted": false,
+      "kind": "status",
+      "queue": "Drafts",
+      "title": "Related status enquiry",
+      "owner": "Service desk",
+      "reason": "Routine status question with one exact ticket match.",
+      "action": "Review alongside m22. No separate draft. Check the senders and conversation history before treating these as one request.",
+      "priority": 3,
+      "item": "m22"
+    },
+    {
+      "id": "m13",
+      "received": "2026-12-11T11:40:00+05:30",
+      "subject": "Cancel my service request",
+      "body": "Please cancel SR-40126, I got it fixed locally.",
+      "reference": "SR-40126",
+      "lookup": "matched",
+      "ticket": {
+        "ticket": "SR-40126",
+        "product": "Top-load washer",
+        "status": "scheduled",
+        "visit_date": "2026-12-12",
+        "slot": "14:00-17:00"
+      },
+      "draft": null,
+      "send_allowed": false,
+      "restricted": false,
+      "kind": "change",
+      "queue": "Review",
+      "title": "Booking change requested",
+      "owner": "Service desk",
+      "reason": "The customer is requesting a change to a booking.",
+      "action": "Verify identity and check dispatch before making a change. Confirm only after the service system records it.",
+      "priority": 1,
+      "item": "m13"
+    },
+    {
+      "id": "m14",
+      "received": "2026-12-11T12:05:00+05:30",
+      "subject": "Status update needed",
+      "body": "SR-4011 status please, booked on Monday.",
+      "reference": null,
+      "lookup": "malformed",
+      "ticket": null,
+      "draft": null,
+      "send_allowed": false,
+      "restricted": false,
+      "kind": "unclear",
+      "queue": "Review",
+      "title": "Verify ticket number",
+      "owner": "Service desk",
+      "reason": "The reference is incomplete or ambiguous.",
+      "action": "Check the original and request the full service number if needed. Do not use a partial match.",
+      "priority": 2,
+      "item": "m14"
+    },
+    {
+      "id": "m15",
+      "received": "2026-12-11T12:22:00+05:30",
+      "subject": "Re: Re: Where is my technician?",
+      "body": "Third mail. SR-40112. I took the day off for this. Very disappointed.",
+      "reference": "SR-40112",
+      "lookup": "matched",
+      "ticket": {
+        "ticket": "SR-40112",
+        "product": "Split AC",
+        "status": "scheduled",
+        "visit_date": "2026-12-11",
+        "slot": "10:00-13:00"
+      },
+      "draft": null,
+      "send_allowed": false,
+      "restricted": false,
+      "kind": "dispatch",
+      "queue": "Review",
+      "title": "Technician follow-up",
+      "owner": "Dispatch lead",
+      "reason": "3 emails mention this ticket. This email arrived during the scheduled window. Only dispatch can confirm attendance.",
+      "action": "Check the senders and conversation history before treating these as one request. Check attendance and current dispatch status, then contact the customer with a verified update. Avoid an estimated arrival time.",
+      "priority": 1,
+      "item": "m15"
+    },
+    {
+      "id": "m16",
+      "received": "2026-12-11T12:48:00+05:30",
+      "subject": "Partnership",
+      "body": "Hi, we run an AI customer support platform used by 200+ brands. Would love 15 minutes to show you how we can cut your ticket volume by 60%.",
+      "reference": null,
+      "lookup": "no reference",
+      "ticket": null,
+      "draft": null,
+      "send_allowed": false,
+      "restricted": false,
+      "kind": "sales",
+      "queue": "Other",
+      "title": "Sales outreach",
+      "owner": "Office administration",
+      "reason": "This appears to be a vendor pitch.",
+      "action": "Set aside for vendor screening. No customer support reply.",
+      "priority": 3,
+      "item": "m16"
+    },
+    {
+      "id": "m17",
+      "received": "2026-12-11T13:10:00+05:30",
+      "subject": "Technician visit",
+      "body": "My service SR-40144 - is it confirmed for tomorrow?",
+      "reference": "SR-40144",
+      "lookup": "matched",
+      "ticket": {
+        "ticket": "SR-40144",
+        "product": "Split AC",
+        "status": "scheduled",
+        "visit_date": "2026-12-12",
+        "slot": "14:00-17:00"
+      },
+      "draft": "Hello, your service visit for SR-40144 is scheduled for 12 Dec 2026 between 14:00 and 17:00 IST. The booking doesn’t specify an exact arrival time.",
+      "send_allowed": false,
+      "restricted": false,
+      "kind": "status",
+      "queue": "Drafts",
+      "title": "Scheduled visit",
+      "owner": "Service desk",
+      "reason": "Routine status question with one exact ticket match.",
+      "action": "Verify the sender against the ticket and refresh the live service record. Discard this draft if the details differ or the window has passed.",
+      "priority": 3,
+      "item": "m17"
+    },
+    {
+      "id": "m18",
+      "received": "2026-12-11T13:36:00+05:30",
+      "subject": "Refund status KH-77960",
+      "body": "Returned the air fryer last week. When will I get my money back?",
+      "reference": null,
+      "lookup": "no reference",
+      "ticket": null,
+      "draft": null,
+      "send_allowed": false,
+      "restricted": false,
+      "kind": "refund",
+      "queue": "Review",
+      "title": "Refund enquiry",
+      "owner": "Returns team",
+      "reason": "The service export has no payment or return history.",
+      "action": "Verify the customer and check the return and payment records for KH-77960. Do not promise a refund date.",
+      "priority": 2,
+      "item": "m18"
+    },
+    {
+      "id": "m19",
+      "received": "2026-12-11T14:02:00+05:30",
+      "subject": "Status",
+      "body": "Hi, SR-40118, any update?",
+      "reference": "SR-40118",
+      "lookup": "matched",
+      "ticket": {
+        "ticket": "SR-40118",
+        "product": "Water purifier",
+        "status": "scheduled",
+        "visit_date": "2026-12-13",
+        "slot": "10:00-13:00"
+      },
+      "draft": "Hello, your service visit for SR-40118 is scheduled for 13 Dec 2026 between 10:00 and 13:00 IST. The booking doesn’t specify an exact arrival time.",
+      "send_allowed": false,
+      "restricted": false,
+      "kind": "status",
+      "queue": "Drafts",
+      "title": "Scheduled visit",
+      "owner": "Service desk",
+      "reason": "Routine status question with one exact ticket match.",
+      "action": "Verify the sender against the ticket and refresh the live service record. Discard this draft if the details differ or the window has passed.",
+      "priority": 3,
+      "item": "m19"
+    },
+    {
+      "id": "m20",
+      "received": "2026-12-11T14:25:00+05:30",
+      "subject": "Wrong technician behaviour",
+      "body": "The technician who came yesterday for SR-40093 was rude to my mother and asked for ₹500 extra in cash 'for parts'. Is this your policy?",
+      "reference": "SR-40093",
+      "lookup": "matched",
+      "ticket": {
+        "ticket": "SR-40093",
+        "product": "Front-load washer",
+        "status": "closed",
+        "visit_date": "2026-12-10",
+        "slot": "10:00-13:00"
+      },
+      "draft": null,
+      "send_allowed": false,
+      "restricted": false,
+      "kind": "conduct",
+      "queue": "Review",
+      "title": "Technician conduct complaint",
+      "owner": "Service supervisor",
+      "reason": "The customer reports a conduct or payment issue. Ticket closure does not resolve the allegation.",
+      "action": "Preserve the report, verify the charges and arrange a supervisor response. Do not assume the charge was authorised.",
+      "priority": 1,
+      "item": "m20"
+    },
+    {
+      "id": "m21",
+      "received": "2026-12-11T15:01:00+05:30",
+      "subject": "Service date?",
+      "body": "Ticket SR-40160, when is the visit?",
+      "reference": "SR-40160",
+      "lookup": "missing",
+      "ticket": null,
+      "draft": null,
+      "send_allowed": false,
+      "restricted": false,
+      "kind": "missing",
+      "queue": "Review",
+      "title": "Ticket absent from export",
+      "owner": "Service desk",
+      "reason": "No exact match in the snapshot. The ticket may still exist.",
+      "action": "Look up the exact number in the live system. Verify the reference with the customer if still missing.",
+      "priority": 2,
+      "item": "m21"
+    },
+    {
+      "id": "m22",
+      "received": "2026-12-11T15:30:00+05:30",
+      "subject": "Status please",
+      "body": "SR-40099 again. Is it tomorrow or not?",
+      "reference": "SR-40099",
+      "lookup": "matched",
+      "ticket": {
+        "ticket": "SR-40099",
+        "product": "Refrigerator",
+        "status": "scheduled",
+        "visit_date": "2026-12-12",
+        "slot": "10:00-13:00"
+      },
+      "draft": "Hello, your service visit for SR-40099 is scheduled for 12 Dec 2026 between 10:00 and 13:00 IST. The booking doesn’t specify an exact arrival time.",
+      "send_allowed": false,
+      "restricted": false,
+      "kind": "status",
+      "queue": "Drafts",
+      "title": "Scheduled visit",
+      "owner": "Service desk",
+      "reason": "2 emails mention this ticket. Routine status question with one exact ticket match.",
+      "action": "Check the senders and conversation history before treating these as one request. Verify the sender against the ticket and refresh the live service record. Discard this draft if the details differ or the window has passed.",
+      "priority": 3,
+      "item": "m22"
+    },
+    {
+      "id": "m23",
+      "received": "2026-12-11T16:12:00+05:30",
+      "subject": "Geyser installation",
+      "body": "I want to book installation for a new geyser I bought from Amazon. How do I do that?",
+      "reference": null,
+      "lookup": "no reference",
+      "ticket": null,
+      "draft": null,
+      "send_allowed": false,
+      "restricted": false,
+      "kind": "installation",
+      "queue": "Review",
+      "title": "New installation",
+      "owner": "Booking desk",
+      "reason": "The export cannot establish installation eligibility, pricing or booking steps.",
+      "action": "Check the installation policy for the purchase channel and provide the verified booking route.",
+      "priority": 2,
+      "item": "m23"
+    },
+    {
+      "id": "m24",
+      "received": "2026-12-11T16:40:00+05:30",
+      "subject": "service request",
+      "body": "sr 40133 kab hoga please batao",
+      "reference": "SR-40133",
+      "lookup": "matched",
+      "ticket": {
+        "ticket": "SR-40133",
+        "product": "Microwave",
+        "status": "scheduled",
+        "visit_date": "2026-12-14",
+        "slot": "14:00-17:00"
+      },
+      "draft": "Namaste, SR-40133 ke liye technician ki visit 14 Dec 2026 ko 14:00 se 17:00 baje ke beech (IST) scheduled hai. Aane ka exact samay abhi confirm nahi hai.",
+      "send_allowed": false,
+      "restricted": false,
+      "kind": "status",
+      "queue": "Drafts",
+      "title": "Scheduled visit",
+      "owner": "Service desk",
+      "reason": "Routine status question with one exact ticket match.",
+      "action": "Verify the sender against the ticket and refresh the live service record. Discard this draft if the details differ or the window has passed.",
+      "priority": 3,
+      "item": "m24"
+    }
+  ]
+}</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), data=JSON.parse($('source').textContent);
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const hour=s=>s.slice(11,16), day=s=>new Date(s).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Kolkata'});
+const items=data.rows.filter(r=>r.item===r.id).sort((a,b)=>a.priority-b.priority||a.received.localeCompare(b.received));
+const related=r=>data.rows.filter(m=>m.item===r.id);
+const votes=new Map(), categories={All:data.items,...data.counts};
+let filter='All', selected=items[0], visible=items;
+$('summary').textContent=day(data.as_of)+' · '+data.messages+' emails in '+data.items+' items · Ticket snapshot '+hour(data.snapshot)+' IST';
+const badge=r=>'<span class="badge '+r.queue+'">'+(r.queue==='Drafts'?'Draft':r.queue)+'</span>';
+function renderList(){
+ $('filters').innerHTML=Object.entries(categories).map(([k,v])=>'<button data-filter="'+k+'" class="'+(filter===k?'active':'')+'" aria-pressed="'+(filter===k)+'">'+k+' <i>'+v+'</i></button>').join('');
+ $('progress').textContent=votes.size+' of '+items.length+' reviewed';
+ $('list').innerHTML=visible.map((r,i)=>{
+ const group=related(r), marked=votes.get(r.id);
+ return '<button class="option '+(selected===r?'current':'')+'" data-id="'+i+'" aria-pressed="'+(selected===r)+'"><div><div class="subject">'+(marked?(marked==='correct'?'✓ ':'⚑ '):'')+esc(r.title)+'</div><small>'+esc(r.reference||r.id)+' · '+hour(r.received)+(group.length>1?' · '+group.length+' emails':'')+'</small></div>'+badge(r)+'</button>'
+ }).join('')||'<p class="empty">No items match. Try another keyword or filter.</p>';
+}
+function renderDetail(){
+ const r=selected;
+ $('foot').hidden=!r;$('foot').style.display=r?'flex':'none';
+ if(!r){$('detail').innerHTML='<p class="empty">Select a review item to see its details.</p>';return}
+ const t=r.ticket, group=related(r), vote=votes.get(r.id);
+ const field=(label,value)=>'<div><h3>'+label+'</h3><b>'+esc(value)+'</b></div>';
+ const record=t?'<div class="evidence">'+field('Ticket',r.reference)+field('Product',t.product)+field('At '+hour(data.snapshot),String(t.status||"Unknown").replaceAll('_',' '))+field('Visit window',t.visit_date?(isNaN(Date.parse(t.visit_date+'T00:00:00+05:30'))?'Check date':day(t.visit_date+'T00:00:00+05:30'))+' · '+(t.slot||'No slot'):'None recorded')+'</div>':'';
+ $('detail').innerHTML='<div class="meta">'+badge(r)+'<span class="owner">'+esc(r.owner)+'</span><small>'+esc(group.map(m=>m.id).join(' / '))+'</small></div><h2>'+esc(r.title)+'</h2><p class="reason">'+esc(r.reason)+'</p>'+record+
+ (r.draft?'<section class="draft"><h3>Proposed reply · Historical sample</h3><p>'+esc(r.draft)+'</p></section>':'')+
+ '<section class="action '+(r.queue==='Urgent'?'risk':'')+'"><h3>'+(r.queue==='Urgent'?'Immediate action':r.draft?'Before replying':'Next step')+'</h3><p>'+esc(r.action)+'</p></section>'+
+ '<h3>'+(group.length>1?'Related emails · '+group.length:'Incoming email')+'</h3>'+
+ group.map(m=>'<section class="mail"><div class="line"><b>'+esc(m.subject)+'</b><small>'+esc(m.id)+' · '+hour(m.received)+'</small></div><p>'+esc(m.body)+'</p></section>').join('');
+ $('verdict').textContent=vote?(vote==='correct'?'✓ Marked right':'⚑ Flagged for correction'):'Is this recommendation right?';
+ $('wrong').setAttribute('aria-pressed',vote==='needs_correction');
+ $('right').setAttribute('aria-pressed',vote==='correct');
+ $('next').disabled=visible.length<2;
+ $('detail').scrollTop=0;
+}
+function refresh(){
+ const q=$('search').value.trim().toLowerCase();
+ visible=items.filter(r=>(filter==='All'||r.queue===filter)&&related(r).some(m=>[m.id,m.reference,m.title,m.subject,m.body,m.owner,m.ticket?.product].join(' ').toLowerCase().includes(q)));
+ selected=visible[0];renderList();renderDetail();$('list').scrollTop=0;
+}
+$('filters').onclick=e=>{const el=e.target.closest('button');if(el){filter=el.dataset.filter;refresh()}};
+$('search').oninput=refresh;
+$('list').onclick=e=>{const el=e.target.closest('button');if(el){selected=visible[+el.dataset.id];renderList();renderDetail()}};
+$('next').onclick=()=>{selected=visible[(visible.indexOf(selected)+1)%visible.length];renderList();renderDetail();$('list').querySelector('.current').scrollIntoView({block:'nearest'})};
+function mark(v){if(votes.get(selected.id)===v)votes.delete(selected.id);else votes.set(selected.id,v);renderList();renderDetail()}
+$('right').onclick=()=>mark('correct');
+$('wrong').onclick=()=>mark('needs_correction');
+$('export').onclick=()=>{
+ const results=items.map(r=>({messages:related(r).map(m=>m.id),queue:r.queue,owner:r.owner,has_draft:!!r.draft,feedback:votes.get(r.id)||'unreviewed'}));
+ const url=URL.createObjectURL(new Blob([JSON.stringify(results,null,2)],{type:'application/json'}));
+ const a=document.createElement('a');a.href=url;a.download='kelvin-feedback.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+refresh();
+</script>
+</body>
+</html>
